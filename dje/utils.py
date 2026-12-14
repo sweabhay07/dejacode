@@ -15,6 +15,8 @@ from contextlib import suppress
 from itertools import groupby
 from operator import attrgetter
 from urllib.parse import urlparse
+from urllib.parse import urlsplit
+from urllib.parse import urlunsplit
 
 from django.contrib.auth import get_permission_codename
 from django.contrib.contenttypes.models import ContentType
@@ -557,7 +559,13 @@ def is_available(url):
     Try first with a HEAD request to avoid downloading the full content.
     Sometimes HEAD are not supported by the target webserver,
     we fallback to a regular GET request in that case.
+    Normalize VCS URLs (e.g. git+https://...#subpath) before checking.
     """
+    if url.startswith(("git+http://", "git+https://")):
+        parts = urlsplit(url[4:])
+        repo_path = parts.path.split("@", 1)[0]
+        url = urlunsplit((parts.scheme, parts.netloc, repo_path, parts.query, ""))
+
     for request_method in (requests.head, requests.get):
         try:
             response = request_method(url, allow_redirects=True)

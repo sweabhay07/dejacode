@@ -532,6 +532,18 @@ class DJEUtilsTestCase(TestCase):
         mock_get.return_value = mock.Mock(status_code=200)
         self.assertTrue(is_available(url))
 
+        vcs_url = (
+            "git+https://github.com/qorix-group/iceoryx2.git"
+            "@9f5622f554de48a7a296e1a5a71200b01e35a502#iceoryx2-bb/memory"
+        )
+        mock_head.reset_mock()
+        mock_head.return_value = mock.Mock(status_code=200)
+        self.assertTrue(is_available(vcs_url))
+        mock_head.assert_called_once_with(
+            "https://github.com/qorix-group/iceoryx2.git",
+            allow_redirects=True,
+        )
+
     def test_utils_get_zipfile(self):
         files = [
             ("/ibus-/hangul-1.5.0./tar.gz.ABOUT", "about_resource: ibus-/hangul-1.5.0.//tar.gz\n"),
